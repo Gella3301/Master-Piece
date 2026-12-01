@@ -27,10 +27,16 @@ namespace Kursovaya
 
         db.Database.EnsureCreated();// Инициализация бд
             LoadPieces();
-           
-        }
+            LoadSessions();
 
-      
+
+        }
+        private AudioAnalyzer _analyzer;
+        private ITuningStrategy _currentStrategy;
+        private bool _isTunerRunning = false;
+
+
+
         private void btnOpenNewSession_Click(object sender, RoutedEventArgs e)
         {
             NewSessionWindow sessionWin = new NewSessionWindow();
@@ -38,6 +44,7 @@ namespace Kursovaya
             sessionWin.ShowDialog();
             LoadSessions();
         }
+
 
        
 
@@ -205,6 +212,99 @@ namespace Kursovaya
                 card.Child = grid;
                 SessionsList.Children.Add(card);
             }
+        }
+        private void LoadTunerInstruments()
+        {
+            // Создаем список стратегий
+            var strategies = new List<ITuningStrategy>
+    {
+        new GetTuningStrategy(),
+       
+    };
+
+          
+        }
+       
+        private void btnStartTuner_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_isTunerRunning)
+            {
+                // Старт
+                if (_currentStrategy == null) _currentStrategy = new GetTuningStrategy();
+
+                _analyzer = new AudioAnalyzer();
+                _analyzer.FrequencyDetected += OnFrequencyDetected;
+                _analyzer.Start();
+
+                _isTunerRunning = true;
+                btnStartTuner.Content = "⏹ Стоп";
+                btnStartTuner.Background = System.Windows.Media.Brushes.IndianRed;
+                lblTuningStatus.Text = "Слушаю...";
+            }
+            else
+            {
+                // Стоп
+                _analyzer.Stop();
+                _isTunerRunning = false;
+                btnStartTuner.Content = "▶ Старт";
+                btnStartTuner.Background = System.Windows.Media.Brushes.SeaGreen;
+                lblCurrentNote.Text = "--";
+                lblFrequency.Text = "0.0 Гц";
+                lblTuningStatus.Text = "Нажмите 'Старт'";
+            }
+        }
+
+        // Обработка найденной частоты
+        private void OnFrequencyDetected(double frequency)
+        {
+            // Обновляем UI в главном потоке
+            Dispatcher.Invoke(() =>
+            {
+                lblFrequency.Text = $"{frequency:F1} Гц";
+
+                // Ищем ближайшую целевую ноту
+                var targetNotes = _currentStrategy.GetTargetNotes();
+                string closestNote = null;
+                double closestFreq = 0;
+                double minDiff = double.MaxValue;
+
+                foreach (var note in targetNotes)
+                {
+                    double diff = Math.Abs(frequency - note.Value);
+                    if (diff < minDiff)
+                    {
+                        minDiff = diff;
+                        closestNote = note.Key;
+                        closestFreq = note.Value;
+                    }
+                }
+
+                if (closestNote != null)
+                {
+                    lblCurrentNote.Text = closestNote;
+
+                    // Вычисляем отклонение в центах (1 полутон = 100 центов)
+                    // Формула: 1200 * log2(частота / целевая_частота)
+                    double cents = 1200 * Math.Log2(frequency / closestFreq);
+
+                    // Показываем статус
+                    if (Math.Abs(cents) < 5) // Если отклонение меньше 5 центов — идеально
+                    {
+                        lblTuningStatus.Text = "✅ Идеально!";
+                        lblTuningStatus.Foreground = System.Windows.Media.Brushes.Green;
+                    }
+                    else if (cents > 0)
+                    {
+                        lblTuningStatus.Text = "➡ Выше (натяните слабее)";
+                        lblTuningStatus.Foreground = System.Windows.Media.Brushes.Orange;
+                    }
+                    else
+                    {
+                        lblTuningStatus.Text = "⬅ Ниже (натяните сильнее)";
+                        lblTuningStatus.Foreground = System.Windows.Media.Brushes.Orange;
+                    }
+                }
+            });
         }
     }
 }
