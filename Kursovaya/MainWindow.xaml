@@ -138,7 +138,80 @@
         </TabItem>
         <!-- Вкладка 4: Профиль -->
         <TabItem Header="🏆  Профиль">
-            <TextBlock Text="Профиль в разработке..." HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="Gray"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="30">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <!-- Левая колонка с аватаркой -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- Правая колонка с данными и ачивками -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ЛЕВАЯ ЧАСТЬ: Аватарка  -->
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                        <Border Width="200" Height="200" Background="White" CornerRadius="100" HorizontalAlignment="Center">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#E5E7EB" BlurRadius="10" ShadowDepth="2" Opacity="0.5"/>
+                            </Border.Effect>
+                            <!-- Картинка аватарки (заглушка) -->
+                            <Image x:Name="imgAvatar" Source="/Images/pfp.png" Stretch="UniformToFill" ClipToBounds="True"/>
+                        </Border>
+
+                      
+                    </StackPanel>
+
+                    <!-- ПРАВАЯ ЧАСТЬ: Данные и Достижения -->
+                    <StackPanel Grid.Column="1">
+                        <!-- Блок с данными пользователя -->
+                        <Border Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                            <StackPanel>
+                                <!-- Имя -->
+                                <TextBlock Text="Имя пользователя" FontSize="14" Foreground="#6B7280" Margin="0,0,0,5"/>
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="txtUsername" Height="35" FontSize="16" Padding="5" VerticalContentAlignment="Center" IsReadOnly="True" Background="#F3F4F6" BorderThickness="0"/>
+                                    <!-- Карандаш для включения редактирования -->
+                                    <Button x:Name="btnEditProfile" Grid.Column="1" Content="✏️" Background="Transparent" BorderThickness="0" FontSize="18" Cursor="Hand" Click="btnEditProfile_Click" Margin="10,0,0,0"/>
+                                </Grid>
+
+                                <!-- Почта -->
+                                <TextBlock Text="Email" FontSize="14" Foreground="#6B7280" Margin="0,0,0,5"/>
+                                <TextBox x:Name="txtEmail" Height="35" FontSize="16" Padding="5" VerticalContentAlignment="Center" IsReadOnly="True" Background="#F3F4F6" BorderThickness="0" Margin="0,0,0,15"/>
+
+                                <!-- Пароль -->
+                                <TextBlock Text="Пароль" FontSize="14" Foreground="#6B7280" Margin="0,0,0,5"/>
+                                <TextBox x:Name="txtPasswordProfile" Height="35" FontSize="16" Padding="5" VerticalContentAlignment="Center" IsReadOnly="True" Background="#F3F4F6" BorderThickness="0"/>
+
+                                <!-- Кнопка сохранения (скрыта, пока не нажали карандаш) -->
+                                <Button x:Name="btnSaveProfile" Content="Сохранить изменения" Background="#4F46E5" Foreground="White" Margin="0,20,0,0" Padding="10,8" Cursor="Hand" Visibility="Collapsed" Click="btnSaveProfile_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Resources>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Блок с Достижениями (пока пустой) -->
+                        <TextBlock Text="Мои достижения" FontSize="18" FontWeight="Bold" Foreground="#374151" Margin="0,0,0,10"/>
+                        <Border Background="White" CornerRadius="12" Padding="20">
+                            <TextBlock Text="Пока нет достижений. Играйте чаще!" Foreground="#9CA3AF" FontSize="14"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
         </TabItem>
         <!-- Вкладка 5: О проекте -->
         <TabItem Header="ℹ️  О проекте">

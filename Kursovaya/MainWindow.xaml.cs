@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Kursovaya.Entities;
 
 namespace Kursovaya
 {
@@ -17,17 +18,20 @@ namespace Kursovaya
     public partial class MainWindow : Window
     {
         private AppDbContext db;
+        private User _currentUser;
+
 
         public MainWindow()
         {
             InitializeComponent();
-            
-        db = new AppDbContext();
-            
 
-        db.Database.EnsureCreated();// Инициализация бд
+            db = new AppDbContext();
+
+
+            db.Database.EnsureCreated();// Инициализация бд
             LoadPieces();
             LoadSessions();
+            LoadProfile();
 
 
         }
@@ -46,7 +50,7 @@ namespace Kursovaya
         }
 
 
-       
+
 
         private void AddPieceBtn_Click(object sender, RoutedEventArgs e)
         {
@@ -98,7 +102,7 @@ namespace Kursovaya
                     }
                     catch { /* Если картинка не загрузилась, просто оставляем пустой */ }
                 }
-             
+
 
                 // 2. Название
                 TextBlock lblTitle = new TextBlock
@@ -219,12 +223,12 @@ namespace Kursovaya
             var strategies = new List<ITuningStrategy>
     {
         new GetTuningStrategy(),
-       
+
     };
 
-          
+
         }
-       
+
         private void btnStartTuner_Click(object sender, RoutedEventArgs e)
         {
             if (!_isTunerRunning)
@@ -255,25 +259,46 @@ namespace Kursovaya
         }
 
         // Обработка найденной частоты
+        private readonly Queue<double> _recentFrequencies = new Queue<double>();
+        private const int SmoothingWindow = 4;
+
         private void OnFrequencyDetected(double frequency)
         {
-            // Обновляем UI в главном потоке
             Dispatcher.Invoke(() =>
             {
-                lblFrequency.Text = $"{frequency:F1} Гц";
+                if (!_isTunerRunning)
+                    return;
 
-                // Ищем ближайшую целевую ноту
+                // Тишина или сигнал вне диапазона
+                if (frequency <= 0)
+                {
+                    _recentFrequencies.Clear();
+                    lblCurrentNote.Text = "--";
+                    lblFrequency.Text = "0.0 Гц";
+                    lblTuningStatus.Text = "Сыграйте струну...";
+                    lblTuningStatus.Foreground = System.Windows.Media.Brushes.Gray;
+                    return;
+                }
+
+                _recentFrequencies.Enqueue(frequency);
+                while (_recentFrequencies.Count > SmoothingWindow)
+                    _recentFrequencies.Dequeue();
+
+                double smoothedFreq = _recentFrequencies.Average();
+                lblFrequency.Text = $"{smoothedFreq:F1} Гц";
+
                 var targetNotes = _currentStrategy.GetTargetNotes();
                 string closestNote = null;
                 double closestFreq = 0;
-                double minDiff = double.MaxValue;
+                double minCentsDiff = double.MaxValue;
 
+                // Сравниваем по разнице в центах (музыкально точнее, чем разница в Гц)
                 foreach (var note in targetNotes)
                 {
-                    double diff = Math.Abs(frequency - note.Value);
-                    if (diff < minDiff)
+                    double centsDiff = Math.Abs(1200.0 * Math.Log2(smoothedFreq / note.Value));
+                    if (centsDiff < minCentsDiff)
                     {
-                        minDiff = diff;
+                        minCentsDiff = centsDiff;
                         closestNote = note.Key;
                         closestFreq = note.Value;
                     }
@@ -282,30 +307,114 @@ namespace Kursovaya
                 if (closestNote != null)
                 {
                     lblCurrentNote.Text = closestNote;
+                    double cents = 1200.0 * Math.Log2(smoothedFreq / closestFreq);
 
-                    // Вычисляем отклонение в центах (1 полутон = 100 центов)
-                    // Формула: 1200 * log2(частота / целевая_частота)
-                    double cents = 1200 * Math.Log2(frequency / closestFreq);
-
-                    // Показываем статус
-                    if (Math.Abs(cents) < 5) // Если отклонение меньше 5 центов — идеально
+                    if (Math.Abs(cents) < 5.0)
                     {
                         lblTuningStatus.Text = "✅ Идеально!";
                         lblTuningStatus.Foreground = System.Windows.Media.Brushes.Green;
                     }
                     else if (cents > 0)
                     {
-                        lblTuningStatus.Text = "➡ Выше (натяните слабее)";
+                        lblTuningStatus.Text = $"➡ Выше ({cents:+0.0;-0.0;0.0} ц.)";
                         lblTuningStatus.Foreground = System.Windows.Media.Brushes.Orange;
                     }
                     else
                     {
-                        lblTuningStatus.Text = "⬅ Ниже (натяните сильнее)";
+                        lblTuningStatus.Text = $"⬅ Ниже ({cents:+0.0;-0.0;0.0} ц.)";
                         lblTuningStatus.Foreground = System.Windows.Media.Brushes.Orange;
                     }
                 }
             });
         }
+
+
+
+        // Загрузка данных профиля при старте
+        private void LoadProfile()
+        {
+            using (var db = new AppDbContext())
+            {
+                // Берем первого пользователя (так как авторизации пока нет)
+                _currentUser = db.Users.FirstOrDefault();
+
+                if (_currentUser != null)
+                {
+                    txtUsername.Text = _currentUser.username;
+                    txtEmail.Text = _currentUser.email;
+                    txtPasswordProfile.Text = _currentUser.password;
+                }
+            }
+        }
+
+       
+        
+        private void btnEditProfile_Click(object sender, RoutedEventArgs e)
+        {
+            // Разрешаем редактирование
+            txtUsername.IsReadOnly = false;
+            txtEmail.IsReadOnly = false;
+            txtPasswordProfile.IsReadOnly = false;
+
+            // Меняем фон на белый, чтобы было видно, что можно писать
+            var whiteBrush = System.Windows.Media.Brushes.White;
+            txtUsername.Background = whiteBrush;
+            txtEmail.Background = whiteBrush;
+            txtPasswordProfile.Background = whiteBrush;
+
+            // Показываем кнопку "Сохранить", прячем карандаш
+            btnSaveProfile.Visibility = Visibility.Visible;
+            btnEditProfile.Visibility = Visibility.Collapsed;
+        }
+
+        // 2. Сохранение изменений
+        private void btnSaveProfile_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrWhiteSpace(txtPasswordProfile.Text))
+            {
+                MessageBox.Show("Имя и пароль не могут быть пустыми.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                using (var db = new AppDbContext())
+                {
+                    var user = db.Users.FirstOrDefault();
+                    if (user != null)
+                    {
+                        user.username = txtUsername.Text.Trim();
+                        user.email = txtEmail.Text.Trim();
+                        user.password = txtPasswordProfile.Text.Trim();
+                        db.SaveChanges();
+                    }
+                }
+
+                // Возвращаем в режим чтения
+                txtUsername.IsReadOnly = true;
+                txtEmail.IsReadOnly = true;
+                txtPasswordProfile.IsReadOnly = true;
+
+                // Серый фон
+                var grayBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246));
+                txtUsername.Background = grayBrush;
+                txtEmail.Background = grayBrush;
+                txtPasswordProfile.Background = grayBrush;
+
+                btnSaveProfile.Visibility = Visibility.Collapsed;
+                btnEditProfile.Visibility = Visibility.Visible;
+
+                MessageBox.Show("Профиль успешно обновлен!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+
+
     }
 }
-    
+
+
