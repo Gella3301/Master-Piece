@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Kursovaya
 {
+    /// <summary>
+    /// Класс , содержащий в себе данные стандартного строя гитары (для тюнера)
+    /// </summary>
     public class GetTuningStrategy : ITuningStrategy
     {
         public string Name => "Гитара с классическим строем (EADGBE)";

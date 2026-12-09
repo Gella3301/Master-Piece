@@ -5,6 +5,9 @@ using NAudio.Wave;
 
 namespace Kursovaya
 {
+    /// <summary>
+    /// Класс для работы со звуком (тюнер)
+    /// </summary>
     public class AudioAnalyzer
     {
         private WaveInEvent _waveIn;
@@ -24,6 +27,9 @@ namespace Kursovaya
             _ringBuffer = new double[_fftSize];
         }
 
+        /// <summary>
+        /// Метод начала работы тюнера
+        /// </summary>
         public void Start()
         {
             _samplesCollected = 0;
@@ -41,6 +47,9 @@ namespace Kursovaya
             _waveIn.StartRecording();
         }
 
+        /// <summary>
+        /// Метод окончания работы тюнера
+        /// </summary>
         public void Stop()
         {
             if (_waveIn != null)
@@ -106,7 +115,11 @@ namespace Kursovaya
                 FrequencyDetected?.Invoke(0);
             }
         }
-
+        /// <summary>
+        /// Нахождение сигнала
+        /// </summary>
+        /// <param name="samples"></param>
+        /// <returns></returns>
         private double DetectPitch(double[] samples)
         {
             // YIN: ищем период сигнала, а не самый громкий пик спектра (он на E2/A2 попадает на гармонику)

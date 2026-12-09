@@ -8,6 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kursovaya
 {
+    /// <summary>
+    /// Класс-паттерн Фасад
+    /// </summary>
     public class DataFacade
     {
         private readonly AppDbContext _context;

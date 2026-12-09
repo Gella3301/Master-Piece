@@ -181,9 +181,7 @@
                                 <TextBlock Text="Email" FontSize="14" Foreground="#6B7280" Margin="0,0,0,5"/>
                                 <TextBox x:Name="txtEmail" Height="35" FontSize="16" Padding="5" VerticalContentAlignment="Center" IsReadOnly="True" Background="#F3F4F6" BorderThickness="0" Margin="0,0,0,15"/>
 
-                                <!-- Пароль -->
-                                <TextBlock Text="Пароль" FontSize="14" Foreground="#6B7280" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtPasswordProfile" Height="35" FontSize="16" Padding="5" VerticalContentAlignment="Center" IsReadOnly="True" Background="#F3F4F6" BorderThickness="0"/>
+                              
 
                                 <!-- Кнопка сохранения (скрыта, пока не нажали карандаш) -->
                                 <Button x:Name="btnSaveProfile" Content="Сохранить изменения" Background="#4F46E5" Foreground="White" Margin="0,20,0,0" Padding="10,8" Cursor="Hand" Visibility="Collapsed" Click="btnSaveProfile_Click">
@@ -206,8 +204,11 @@
 
                         <!-- Блок с Достижениями (пока пустой) -->
                         <TextBlock Text="Мои достижения" FontSize="18" FontWeight="Bold" Foreground="#374151" Margin="0,0,0,10"/>
-                        <Border Background="White" CornerRadius="12" Padding="20">
-                            <TextBlock Text="Пока нет достижений. Играйте чаще!" Foreground="#9CA3AF" FontSize="14"/>
+                        <Border Background="White" CornerRadius="12" Padding="20" Height="311">
+                            <!-- Контейнер для ачивок -->
+                            <StackPanel x:Name="AchievementsList">
+                                <!-- Сюда будут добавляться ачивки -->
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Grid>

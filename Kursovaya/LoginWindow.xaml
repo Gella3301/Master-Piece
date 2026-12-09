@@ -1,0 +1,49 @@
+﻿<Window x:Class="Kursovaya.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Kursovaya"
+        mc:Ignorable="d"
+        Title="Вход в MasterPiece" Height="550" Width="400"
+        WindowStartupLocation="CenterScreen" Background="#F8F9FA" ResizeMode="NoResize">
+
+    <Grid Margin="40">
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="🎵" FontSize="50" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+            <TextBlock Text="MasterPiece" FontSize="24" FontWeight="Bold" Foreground="#1F2937" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+            <TextBlock x:Name="lblSubtitle" Text="Введите пароль для входа" FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+            <!-- Блок с Email (скрыт по умолчанию, покажется при регистрации) -->
+            <StackPanel x:Name="pnlEmail" Visibility="Collapsed">
+                <TextBlock Text="Email:" Foreground="#4B5563" Margin="0,0,0,5"/>
+                <TextBox x:Name="txtLoginEmail" Height="40" Padding="10" FontSize="16" Margin="0,0,0,15" VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Поле Пароля -->
+            <TextBlock Text="Пароль:" Foreground="#4B5563" Margin="0,0,0,5"/>
+            <PasswordBox x:Name="txtLoginPassword" Height="40" Padding="10" FontSize="16" Margin="0,0,0,20" VerticalContentAlignment="Center"/>
+
+            <!-- Кнопка Входа -->
+            <Button x:Name="btnLogin" Content="Войти" Background="#4F46E5" Foreground="White" FontSize="16" FontWeight="SemiBold" Height="45" BorderThickness="0" Cursor="Hand" Click="btnLogin_Click">
+                <Button.Resources>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+            <!-- Текст ошибки -->
+            <TextBlock x:Name="lblError" Text="Неверный пароль" Foreground="Red" HorizontalAlignment="Center" Margin="0,15,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+
+    </Grid>
+</Window>

@@ -1,14 +1,7 @@
-﻿using System.Text;
+﻿using Kursovaya.Entities;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using Kursovaya.Entities;
 
 namespace Kursovaya
 {
@@ -27,7 +20,7 @@ namespace Kursovaya
 
             db = new AppDbContext();
 
-
+            // db.Database.EnsureDeleted();
             db.Database.EnsureCreated();// Инициализация бд
             LoadPieces();
             LoadSessions();
@@ -40,7 +33,11 @@ namespace Kursovaya
         private bool _isTunerRunning = false;
 
 
-
+        /// <summary>
+        /// Логика кнопки создания новой сессии
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnOpenNewSession_Click(object sender, RoutedEventArgs e)
         {
             NewSessionWindow sessionWin = new NewSessionWindow();
@@ -51,13 +48,22 @@ namespace Kursovaya
 
 
 
-
+        /// <summary>
+        /// Логика кнопки добавления произвеения
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void AddPieceBtn_Click(object sender, RoutedEventArgs e)
         {
             AddPieceWindow addWin = new AddPieceWindow();
             addWin.ShowDialog();
             LoadPieces();
         }
+
+
+        /// <summary>
+        /// Метод подгружения произведения
+        /// </summary>
         public void LoadPieces()
         {
             // Очищаем панель перед загрузкой (чтобы не дублировались)
@@ -132,6 +138,9 @@ namespace Kursovaya
                 PiecesPanel.Children.Add(card);
             }
         }
+        /// <summary>
+        /// Метод подгрузки списка сессий
+        /// </summary>
         public void LoadSessions()
         {
             // Очищаем панель перед загрузкой
@@ -217,17 +226,26 @@ namespace Kursovaya
                 SessionsList.Children.Add(card);
             }
         }
+        /// <summary>
+        /// Метод загрузки тюнера
+        /// </summary>
         private void LoadTunerInstruments()
         {
             // Создаем список стратегий
             var strategies = new List<ITuningStrategy>
     {
-        new GetTuningStrategy(),
+            new GetTuningStrategy(),
 
     };
 
 
         }
+
+        /// <summary>
+        /// логика кнопки начала работы тюнера
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
 
         private void btnStartTuner_Click(object sender, RoutedEventArgs e)
         {
@@ -262,6 +280,10 @@ namespace Kursovaya
         private readonly Queue<double> _recentFrequencies = new Queue<double>();
         private const int SmoothingWindow = 4;
 
+        /// <summary>
+        /// Метод получения диапазона
+        /// </summary>
+        /// <param name="frequency"></param>
         private void OnFrequencyDetected(double frequency)
         {
             Dispatcher.Invoke(() =>
@@ -330,7 +352,9 @@ namespace Kursovaya
 
 
 
-        // Загрузка данных профиля при старте
+        /// <summary>
+        /// Загрузка данных профиля при старте
+        /// </summary>
         private void LoadProfile()
         {
             using (var db = new AppDbContext())
@@ -342,37 +366,46 @@ namespace Kursovaya
                 {
                     txtUsername.Text = _currentUser.username;
                     txtEmail.Text = _currentUser.email;
-                    txtPasswordProfile.Text = _currentUser.password;
+
                 }
             }
+            LoadAchievements();
         }
 
-       
-        
+
+        /// <summary>
+        /// логика кнопки редактирования профиля
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnEditProfile_Click(object sender, RoutedEventArgs e)
         {
             // Разрешаем редактирование
             txtUsername.IsReadOnly = false;
             txtEmail.IsReadOnly = false;
-            txtPasswordProfile.IsReadOnly = false;
+
 
             // Меняем фон на белый, чтобы было видно, что можно писать
             var whiteBrush = System.Windows.Media.Brushes.White;
             txtUsername.Background = whiteBrush;
             txtEmail.Background = whiteBrush;
-            txtPasswordProfile.Background = whiteBrush;
+
 
             // Показываем кнопку "Сохранить", прячем карандаш
             btnSaveProfile.Visibility = Visibility.Visible;
             btnEditProfile.Visibility = Visibility.Collapsed;
         }
 
-        // 2. Сохранение изменений
+        /// <summary>
+        /// Логика Сохранения изменений
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnSaveProfile_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrWhiteSpace(txtPasswordProfile.Text))
+            if (string.IsNullOrWhiteSpace(txtUsername.Text)) //пароль убран для того , чтобы его нельзя было изменить
             {
-                MessageBox.Show("Имя и пароль не могут быть пустыми.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Имя не может быть пустым.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -385,7 +418,7 @@ namespace Kursovaya
                     {
                         user.username = txtUsername.Text.Trim();
                         user.email = txtEmail.Text.Trim();
-                        user.password = txtPasswordProfile.Text.Trim();
+
                         db.SaveChanges();
                     }
                 }
@@ -393,13 +426,12 @@ namespace Kursovaya
                 // Возвращаем в режим чтения
                 txtUsername.IsReadOnly = true;
                 txtEmail.IsReadOnly = true;
-                txtPasswordProfile.IsReadOnly = true;
+
 
                 // Серый фон
                 var grayBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246));
                 txtUsername.Background = grayBrush;
                 txtEmail.Background = grayBrush;
-                txtPasswordProfile.Background = grayBrush;
 
                 btnSaveProfile.Visibility = Visibility.Collapsed;
                 btnEditProfile.Visibility = Visibility.Visible;
@@ -409,6 +441,63 @@ namespace Kursovaya
             catch (System.Exception ex)
             {
                 MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        /// <summary>
+        /// Метод подгрузки достижений
+        /// </summary>
+        private void LoadAchievements()
+        {
+            AchievementsList.Children.Clear();
+
+            using (var db = new AppDbContext())
+            {
+                var achievements = db.Achievements.ToList();
+
+                if (achievements.Count == 0)
+                {
+                    TextBlock emptyText = new TextBlock
+                    {
+                        Text = "Пока нет достижений. Играйте чаще!",
+                        Foreground = System.Windows.Media.Brushes.Gray,
+                        FontSize = 14
+                    };
+                    AchievementsList.Children.Add(emptyText);
+                    return;
+                }
+
+                foreach (var ach in achievements)
+                {
+                    // Карточка ачивки
+                    Border card = new Border
+                    {
+                        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246)), // Светло-серый
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(10),
+                        Margin = new Thickness(0, 0, 0, 10)
+                    };
+
+                    StackPanel stack = new StackPanel();
+                    TextBlock lblTitle = new TextBlock
+                    {
+                        Text = $"🏆 {ach.title}",
+                        FontWeight = System.Windows.FontWeights.Bold,
+                        FontSize = 14,
+                        Foreground = System.Windows.Media.Brushes.Black
+                    };
+                    TextBlock lblDesc = new TextBlock
+                    {
+                        Text = ach.description,
+                        FontSize = 12,
+                        Foreground = System.Windows.Media.Brushes.Gray,
+                        Margin = new Thickness(0, 5, 0, 0)
+                    };
+
+                    stack.Children.Add(lblTitle);
+                    stack.Children.Add(lblDesc);
+                    card.Child = stack;
+                    AchievementsList.Children.Add(card);
+                }
             }
         }
 

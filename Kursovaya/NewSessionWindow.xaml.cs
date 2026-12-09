@@ -35,7 +35,9 @@ namespace Kursovaya
             _timer.Tick += Timer_Tick;
         }
 
-        // Загрузка произведений в ComboBox
+        /// <summary>
+        /// Загрузка произведений в ComboBox
+        /// </summary>
         private void LoadPieces()
         {
             using (var db = new AppDbContext())
@@ -48,7 +50,11 @@ namespace Kursovaya
             }
         }
 
-        // Обработчик кнопки Старт/Стоп
+        /// <summary>
+        /// Обработчик кнопки Старт/Стоп
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnToggleTimer_Click(object sender, RoutedEventArgs e)
         {
             if (!_isRunning)
@@ -91,7 +97,11 @@ namespace Kursovaya
             lblTimer.Text = _elapsedTime.ToString(@"hh\:mm\:ss");
         }
 
-        // Обработчик кнопки "Сохранить сессию"
+        /// <summary>
+        /// Обработчик кнопки "Сохранить сессию"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnSaveSession_Click(object sender, RoutedEventArgs e)
         {
             if (cmbSelfRate.SelectedItem == null)
@@ -119,7 +129,19 @@ namespace Kursovaya
                     };
 
                     db.Sessions.Add(newSession);
+                    // Проверка на длинную сессию
+                    TimeSpan duration = DateTime.Now - _startTime;
+                    if (duration.TotalMinutes >= 60)
+                    {
+                        AchievementManager.CheckAndGive("LongSession", (int)duration.TotalMinutes);
+                    }
                     db.SaveChanges();
+                    // После сохранения сессии
+                    var achievement = AchievementManager.CheckAndGive("FirstSession", 1);
+                    if (achievement != null)
+                    {
+                        MessageBox.Show($"🏆 Получено достижение: {achievement.title}\n{achievement.description}", "Поздравляем!");
+                    }
                 }
 
                 MessageBox.Show("Сессия успешно сохранена!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -131,5 +153,6 @@ namespace Kursovaya
                 MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
     }
 }

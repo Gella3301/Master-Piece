@@ -181,6 +181,12 @@ namespace Kursovaya
             {
                 MessageBox.Show($"Ошибка при сохранении: {ex.Message}\n\nВнутренняя ошибка: {ex.InnerException?.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+            // После сохранения произведения
+            var achievement = AchievementManager.CheckAndGive("FirstPiece", 1);
+            if (achievement != null)
+            {
+                MessageBox.Show($"🏆 Получено достижение: {achievement.title}\n{achievement.description}", "Поздравляем!");
+            }
         }
          /// <summary>
          /// Кнопка закрытия окна
